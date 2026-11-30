@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { hasRole, MAX_STAFF } from "./roles";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
@@ -57,6 +58,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
 // À appeler au début de chaque page admin et de chaque action serveur.
 export async function requireRole(min: Role) {
+  await connection(); // auth() tire un aléa (jeton CSRF) : interdit au prérendu
   const session = await auth();
   if (!session) redirect("/login");
   if (!hasRole(session.user.role, min)) redirect("/admin?refuse=1");

@@ -1,5 +1,6 @@
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { auth, signIn, signOut } from "@/lib/auth";
 
@@ -8,6 +9,7 @@ async function Formulaire({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  await connection(); // auth() tire un aléa : interdit au prérendu
   const session = await auth();
   const { error } = await searchParams;
 

@@ -6,6 +6,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT:${url}`);
   },
 }));
+vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("next-auth", () => ({
   default: () => ({
     handlers: {},

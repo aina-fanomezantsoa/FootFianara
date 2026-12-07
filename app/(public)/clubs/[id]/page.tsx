@@ -153,7 +153,7 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[id]">) {
           titre="Saison"
           lien={{
             label: "Classement",
-            href: `/classement?division=${cs!.division.name}`,
+            href: `/classement?division=${encodeURIComponent(cs!.division.name)}`,
           }}
         >
           <StandingsTable rows={ligne} />

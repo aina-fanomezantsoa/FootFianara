@@ -72,7 +72,7 @@ export default async function MatchPage({ params }: PageProps<"/matchs/[id]">) {
   return (
     <>
       <Link
-        href={`/matchs?division=${m.division.name}&journee=${m.matchday}`}
+        href={`/matchs?division=${encodeURIComponent(m.division.name)}&journee=${m.matchday}`}
         className="flex min-h-11 items-center text-sm text-muted hover:text-foreground"
       >
         ‹ Journée {m.matchday}

@@ -1,4 +1,5 @@
 // Lectures du site public (T20-T22). Appelées au rendu de requête : jamais au build.
+import { clePage, lireBlocs, type Page } from "./blocs";
 import { db } from "./db";
 import type { Prisma } from "../generated/prisma/client";
 
@@ -113,7 +114,11 @@ export async function contexte(divisionParam?: string) {
   return {
     saison,
     divisions: divs,
-    division: choisirDivision(divs, divisionParam),
+    // Sans paramètre : la division de la page Ligue d'abord.
+    division: choisirDivision(
+      [...divs].sort((a, b) => Number(!!b.ligue) - Number(!!a.ligue)),
+      divisionParam,
+    ),
   };
 }
 
@@ -182,6 +187,12 @@ export async function reglagesHero(): Promise<Record<string, string>> {
     where: { key: { startsWith: "hero" } },
   });
   return Object.fromEntries(lignes.map((l) => [l.key, l.value]));
+}
+
+/** Mise en page d'une page publique (ordre, blocs masqués, textes). */
+export async function blocsPage(page: Page) {
+  const ligne = await db.setting.findUnique({ where: { key: clePage(page) } });
+  return lireBlocs(page, ligne?.value);
 }
 
 export const actualite = (id: number) => db.news.findUnique({ where: { id } });

@@ -17,13 +17,13 @@ export function Tabs({
   if (items.length < 2) return null;
   return (
     <nav aria-label={ariaLabel}>
-      <ul className="grid auto-cols-fr grid-flow-col overflow-hidden rounded-sm border border-border">
+      <ul className="grid auto-cols-[minmax(max-content,1fr)] grid-flow-col overflow-x-auto rounded-sm border border-border">
         {items.map((t) => (
           <li key={t.href}>
             <Link
               href={t.href}
               aria-current={t.label === active ? "page" : undefined}
-              className={`flex min-h-11 items-center justify-center font-display uppercase transition-colors ${t.label === active ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}
+              className={`flex min-h-11 items-center justify-center px-3 font-display uppercase transition-colors ${t.label === active ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}
             >
               {t.label}
             </Link>
@@ -49,7 +49,7 @@ export const DivisionTabs = ({
     active={active}
     items={divisions.map((d) => ({
       label: d.name,
-      href: `${path}?division=${d.name}`,
+      href: `${path}?division=${encodeURIComponent(d.name)}`,
     }))}
   />
 );

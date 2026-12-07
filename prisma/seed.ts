@@ -43,7 +43,7 @@ async function main() {
     const division = await db.division.upsert({
       where: { name: `D${level}` },
       update: {},
-      create: { name: `D${level}`, level },
+      create: { name: `D${level}`, level, ligue: level === 1 || null },
     });
     for (let i = 1; i <= 12; i++) {
       const club = await db.club.create({

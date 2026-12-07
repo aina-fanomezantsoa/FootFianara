@@ -74,14 +74,14 @@ export function StatList({
   rows,
   emptyText = "Aucune donnée pour l'instant",
 }: {
-  title: string;
+  title?: string;
   unit: string;
   rows: StatLigne[];
   emptyText?: string;
 }) {
   return (
     <Card className="space-y-2">
-      <h2 className="title-sport text-xl">{title}</h2>
+      {title && <h2 className="title-sport text-xl">{title}</h2>}
       {rows.length === 0 ? (
         <p className="text-sm text-muted">{emptyText}</p>
       ) : (

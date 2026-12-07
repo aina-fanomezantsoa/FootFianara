@@ -10,6 +10,7 @@ import {
   actualites,
   derniersResultats,
   prochainsMatchs,
+  reglagesHero,
   saisonEnCours,
 } from "@/lib/public";
 import Image from "next/image";
@@ -25,7 +26,11 @@ const ETIQUETTES = [
 ];
 
 export default async function Accueil() {
-  const [saison, news] = await Promise.all([saisonEnCours(), actualites(3)]);
+  const [saison, news, hero] = await Promise.all([
+    saisonEnCours(),
+    actualites(3),
+    reglagesHero(),
+  ]);
   const where = { seasonId: saison?.id };
   const [prochains, resultats] = saison
     ? await Promise.all([
@@ -36,23 +41,29 @@ export default async function Accueil() {
   return (
     <>
       {/* Bord à bord sur mobile ; texte blanc fixe : il est posé sur la photo, quel que soit le thème. */}
-      <section className="relative -mx-4 -mt-6 flex h-[32rem] flex-col justify-between overflow-hidden text-white md:mx-0 md:mt-0 md:h-[36rem] md:rounded-t-3xl">
+      <section className="relative -mx-4 -mt-6 flex h-[32rem] flex-col justify-between overflow-hidden text-white md:mx-0 md:mt-0 md:h-[36rem] md:rounded-t-3xl lg:h-[clamp(36rem,calc(100svh-10rem),46rem)]">
         <Image
-          src="/hero.webp"
-          alt="Trois joueurs de Zanakala FC en maillot vert et jaune"
+          src={hero.heroImage || "/hero.webp"}
+          alt={
+            hero.heroImage
+              ? ""
+              : "Trois joueurs de Zanakala FC en maillot vert et jaune"
+          }
           fill
           preload
-          sizes="(min-width: 64rem) 62rem, 100vw"
+          sizes="(min-width: 72rem) 70rem, 100vw"
           className="object-cover object-top"
         />
         <div
           aria-hidden
           className="absolute inset-0 bg-linear-to-b from-black/70 via-transparent via-45% to-black/60"
         />
-        <h1 className="title-sport relative px-4 pt-6 text-center [text-shadow:0_2px_12px_rgb(0_0_0/0.6)]">
-          <span className="block text-lg">Championnat</span>
-          <span className="block text-6xl md:text-8xl">Football</span>
-          <span className="block text-lg">Fianarantsoa</span>
+        <h1 className="title-sport relative px-4 pt-6 text-center lg:pt-10 [text-shadow:0_2px_12px_rgb(0_0_0/0.6)]">
+          <span className="block text-lg lg:text-3xl">Championnat</span>
+          <span className="block text-6xl md:text-8xl lg:text-[10rem]">
+            Football
+          </span>
+          <span className="block text-lg lg:text-3xl">Fianarantsoa</span>
         </h1>
         {/* Décor seulement. Deux moitiés identiques : le décalage de -50 % boucle sans saut. */}
         <div
@@ -77,10 +88,13 @@ export default async function Accueil() {
         </div>
       </section>
       {/* Feuille arrondie qui chevauche la photo. */}
-      <div className="relative !-mt-8 rounded-t-3xl bg-background px-1 pt-5 text-center">
-        <p className="title-sport text-xl">{saison?.name ?? "Foot Fianara"}</p>
-        <p className="mx-auto max-w-prose text-sm text-muted">
-          Résultats, calendrier, classements et actualités des clubs.
+      <div className="relative !-mt-8 rounded-t-3xl bg-background px-1 pt-5 text-center lg:mx-24 lg:!-mt-12 lg:pt-8">
+        <p className="title-sport text-xl lg:text-4xl">
+          {hero.heroTitre || (saison?.name ?? "Foot Fianara")}
+        </p>
+        <p className="mx-auto max-w-prose text-sm text-muted lg:text-base">
+          {hero.heroTexte ||
+            "Résultats, calendrier, classements et actualités des clubs."}
         </p>
       </div>
       {news.length > 0 && (
@@ -88,11 +102,19 @@ export default async function Accueil() {
           titre="Actualités"
           lien={{ label: "Toutes", href: "/actualites" }}
         >
-          <Carrousel label="Dernières actualités">
+          {/* Bureau : toutes les cartes côte à côte, le carrousel reste pour les petits écrans. */}
+          <div className="hidden auto-cols-fr grid-flow-col gap-4 lg:grid">
             {news.map((n) => (
               <NewsCard key={n.id} news={n} />
             ))}
-          </Carrousel>
+          </div>
+          <div className="lg:hidden">
+            <Carrousel label="Dernières actualités">
+              {news.map((n) => (
+                <NewsCard key={n.id} news={n} />
+              ))}
+            </Carrousel>
+          </div>
         </Section>
       )}
       {!saison ? (

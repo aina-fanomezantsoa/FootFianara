@@ -82,7 +82,7 @@ export default async function Joueurs({ searchParams }: PageProps<"/joueurs">) {
           <p className="text-sm text-muted">
             {liste.length} joueur{liste.length > 1 ? "s" : ""}
           </p>
-          <ul>
+          <ul className="lg:grid lg:grid-cols-2 lg:gap-x-8">
             {visibles.map((p) => (
               <li key={p.id}>
                 <PlayerCard

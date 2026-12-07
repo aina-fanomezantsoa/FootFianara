@@ -43,6 +43,19 @@ export function parseNews(f: FormData): Valid<{ title: string; body: string }> {
   return { data: { title, body } };
 }
 
+// Textes du hero de l'accueil ; vide = texte par défaut.
+export function parseHero(
+  f: FormData,
+): Valid<{ heroTitre: string; heroTexte: string }> {
+  const heroTitre = txt(f.get("heroTitre"));
+  const heroTexte = txt(f.get("heroTexte"));
+  if (heroTitre.length > 60)
+    return { erreur: "Titre : 60 caractères maximum." };
+  if (heroTexte.length > 200)
+    return { erreur: "Paragraphe : 200 caractères maximum." };
+  return { data: { heroTitre, heroTexte } };
+}
+
 // --- Clubs et joueurs (T09, T10) ---
 
 const opt = (v: FormDataEntryValue | null) => txt(v) || null;

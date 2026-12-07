@@ -100,9 +100,11 @@ export function NewsCard({
   return (
     <Link
       href={`/actualites/${news.id}`}
-      className="block h-full rounded-md border border-border bg-surface p-4 transition-colors hover:border-foreground"
+      className="block h-full rounded-md border border-border bg-surface p-4 transition-colors hover:border-foreground md:rounded-xl lg:p-6"
     >
-      <h3 className="text-lg font-bold leading-tight">{news.title}</h3>
+      <h3 className="text-lg font-bold leading-tight lg:text-2xl">
+        {news.title}
+      </h3>
       <p className="mt-2 line-clamp-2 text-sm">{news.body}</p>
       <span className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
         {estNouvelle(news.publishedAt, new Date()) && (
@@ -148,7 +150,7 @@ export function Section({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="title-sport text-xl">{titre}</h2>
+        <h2 className="title-sport text-xl lg:text-3xl">{titre}</h2>
         {lien && (
           <Link
             href={lien.href}

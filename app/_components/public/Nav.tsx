@@ -87,7 +87,7 @@ function NavActive({ bureau }: { bureau: boolean }) {
 function NavLinks({ bureau, p }: { bureau: boolean; p: string }) {
   if (bureau)
     return (
-      <ul className="hidden gap-5 md:flex">
+      <ul className="hidden gap-1 md:flex">
         {liens.map((l) => {
           const actif = estActif(l, p);
           return (
@@ -95,8 +95,9 @@ function NavLinks({ bureau, p }: { bureau: boolean; p: string }) {
               <Link
                 href={l.href}
                 aria-current={actif ? "page" : undefined}
-                className={`flex min-h-11 items-center border-b-2 text-sm font-semibold uppercase transition-colors ${actif ? "border-foreground text-foreground" : "border-transparent text-muted hover:text-foreground"}`}
+                className={`flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors ${actif ? "bg-border text-foreground" : "text-muted hover:bg-surface hover:text-foreground"}`}
               >
+                {l.icone}
                 {l.label}
               </Link>
             </li>

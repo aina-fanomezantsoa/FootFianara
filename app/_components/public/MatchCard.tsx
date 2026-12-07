@@ -50,11 +50,11 @@ export function MatchCard({
     <Link
       href={`/matchs/${m.id}`}
       aria-label={label}
-      className="block rounded-md border border-border bg-surface p-4 transition-colors hover:border-foreground"
+      className="block h-full rounded-md border border-border bg-surface p-4 transition-colors hover:border-foreground md:rounded-xl lg:py-6"
     >
       <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         {camp(home, perdu(m.homeGoals, m.awayGoals))}
-        <Score m={m} className="font-display text-2xl" />
+        <Score m={m} className="font-display text-2xl lg:text-4xl" />
         {camp(away, perdu(m.awayGoals, m.homeGoals))}
       </span>
       <span className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-muted">
@@ -78,7 +78,7 @@ export function MatchList({
   division?: boolean;
 }) {
   return (
-    <ul className="grid gap-3 md:grid-cols-2">
+    <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-4">
       {matchs.map((m) => (
         <li key={m.id}>
           <MatchCard m={m} division={division} />

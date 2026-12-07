@@ -27,11 +27,11 @@ export default async function ActualitePage({
     <>
       <Link
         href="/actualites"
-        className="flex min-h-11 items-center text-sm text-muted hover:text-foreground"
+        className="flex min-h-11 items-center text-sm text-muted hover:text-foreground lg:mx-auto lg:w-full lg:max-w-3xl"
       >
         ‹ Actualités
       </Link>
-      <article className="space-y-4">
+      <article className="space-y-4 lg:mx-auto lg:w-full lg:max-w-3xl">
         <h1 className="title-sport text-3xl sm:text-4xl">{n.title}</h1>
         <p className="text-sm text-muted">{dateComplete(n.publishedAt)}</p>
         {n.imageUrl && (

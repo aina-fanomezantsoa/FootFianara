@@ -5,6 +5,7 @@ import {
   parseIds,
   parseJoueur,
   parseSaison,
+  parseHero,
   parseStade,
   verifierInscription,
 } from "../../lib/referentiel";
@@ -88,6 +89,17 @@ describe("referentiel", () => {
     expect(verifierInscription(eff.slice(0, 5), 99, 3, 24)).toMatch(/Numéro 3/);
     expect(verifierInscription(eff.slice(0, 5), 2, 50, 24)).toMatch(/déjà/);
     expect(verifierInscription([], 1, 0, 24)).toMatch(/1 à 99/);
+  });
+  it("hero : textes vides acceptés, longueurs bornées", () => {
+    expect(parseHero(form({ heroTitre: " ", heroTexte: "" }))).toEqual({
+      data: { heroTitre: "", heroTexte: "" },
+    });
+    expect(parseHero(form({ heroTitre: "x".repeat(61) }))).toHaveProperty(
+      "erreur",
+    );
+    expect(parseHero(form({ heroTexte: "x".repeat(201) }))).toHaveProperty(
+      "erreur",
+    );
   });
   it("stade : ville optionnelle", () => {
     expect(parseStade(form({ name: "Stade A", city: " " }))).toEqual({

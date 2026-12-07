@@ -176,6 +176,14 @@ export const matchsDivision = (seasonId: number, divisionId: number) =>
 export const actualites = (take?: number) =>
   db.news.findMany({ orderBy: { publishedAt: "desc" }, take });
 
+/** Réglages du hero (heroImage, heroTitre, heroTexte) ; absent ou vide = valeur par défaut. */
+export async function reglagesHero(): Promise<Record<string, string>> {
+  const lignes = await db.setting.findMany({
+    where: { key: { startsWith: "hero" } },
+  });
+  return Object.fromEntries(lignes.map((l) => [l.key, l.value]));
+}
+
 export const actualite = (id: number) => db.news.findUnique({ where: { id } });
 
 /** Dernière journée ayant un match joué ou forfait, null si aucune. */

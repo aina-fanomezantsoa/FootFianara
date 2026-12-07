@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Alerte, Champ, Choix } from "@/app/_components/Champ";
+import { Champ, Choix } from "@/app/_components/Champ";
 import { ListeSuspensions } from "@/app/_components/admin/ListeSuspensions";
 import { nomJoueur } from "@/app/_components/admin/format";
 import { Button } from "@/app/_components/ui/Button";
@@ -56,13 +56,8 @@ async function purger(f: FormData) {
   });
 }
 
-export default async function Suspensions({
-  searchParams,
-}: {
-  searchParams: Promise<{ erreur?: string }>;
-}) {
+export default async function Suspensions() {
   await requireRole("ADMIN");
-  const { erreur } = await searchParams;
   const [saison, joueurs] = await Promise.all([
     db.season.findFirst({ orderBy: { startDate: "desc" } }),
     db.player.findMany({
@@ -80,7 +75,6 @@ export default async function Suspensions({
         Administration
       </Link>
       <h1 className="title-sport mb-4 text-xl">Suspensions</h1>
-      <Alerte>{erreur}</Alerte>
       <h2 className="title-sport mb-2 text-lg">
         En cours{saison && ` · ${saison.name}`}
       </h2>

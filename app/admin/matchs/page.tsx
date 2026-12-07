@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Alerte, Choix } from "@/app/_components/Champ";
+import { Choix } from "@/app/_components/Champ";
 import { dateHeure, STATUTS } from "@/app/_components/admin/format";
 import { Badge } from "@/app/_components/ui/Badge";
 import { Button } from "@/app/_components/ui/Button";
@@ -14,7 +14,6 @@ export default async function Matchs({
   searchParams: Promise<{
     saison?: string;
     division?: string;
-    erreur?: string;
   }>;
 }) {
   const user = await requireRole("ASSISTANT");
@@ -52,7 +51,6 @@ export default async function Matchs({
         Administration
       </Link>
       <h1 className="title-sport mb-4 text-xl">Matchs</h1>
-      <Alerte>{q.erreur}</Alerte>
 
       <form className="mb-6 grid gap-3 sm:grid-cols-3 sm:items-end">
         <Choix

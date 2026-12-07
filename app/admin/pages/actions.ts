@@ -25,7 +25,7 @@ async function changer(
   const page = String(f.get("page"));
   if (!estPage(page)) return;
   const key = clePage(page);
-  await ecrire(`/admin/pages?page=${page}`, validation, async () => {
+  await ecrire("/admin/pages", validation, async () => {
     const ligne = await db.setting.findUnique({ where: { key } });
     const value = JSON.stringify(transformer(lireBlocs(page, ligne?.value)));
     await db.setting.upsert({

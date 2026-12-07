@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Alerte } from "@/app/_components/Champ";
 import { Button } from "@/app/_components/ui/Button";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -8,18 +7,12 @@ import { imageReduite } from "@/lib/public";
 import { creerClub } from "./actions";
 import { ChampsClub } from "./ChampsClub";
 
-export default async function Clubs({
-  searchParams,
-}: {
-  searchParams: Promise<{ erreur?: string }>;
-}) {
+export default async function Clubs() {
   await requireRole("ADMIN");
-  const { erreur } = await searchParams;
   const clubs = await db.club.findMany({ orderBy: { name: "asc" } });
   return (
     <main className="mx-auto max-w-2xl p-4 sm:p-6">
       <h1 className="title-sport mb-4 text-xl">Clubs</h1>
-      <Alerte>{erreur}</Alerte>
       <ul className="mb-8 divide-y divide-border">
         {clubs.map((c) => (
           <li key={c.id}>

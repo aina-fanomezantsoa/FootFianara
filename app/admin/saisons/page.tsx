@@ -31,24 +31,14 @@ async function supprimer(f: FormData) {
 
 const jour = (d: Date) => d.toISOString().slice(0, 10);
 
-export default async function Saisons({
-  searchParams,
-}: {
-  searchParams: Promise<{ erreur?: string }>;
-}) {
+export default async function Saisons() {
   await requireRole("ADMIN");
-  const { erreur } = await searchParams;
   const saisons = await db.season.findMany({ orderBy: { startDate: "desc" } });
   const input = "min-h-11 rounded border p-2";
   const btn = "min-h-11 rounded border px-4";
   return (
     <main className="mx-auto max-w-2xl p-6">
       <h1 className="mb-4 text-xl font-bold uppercase">Saisons</h1>
-      {erreur && (
-        <p role="alert" className="mb-3 text-red-600">
-          {erreur}
-        </p>
-      )}
       <ul className="mb-6 divide-y">
         {saisons.map((s) => (
           <li key={s.id} className="flex flex-wrap gap-2 py-2">

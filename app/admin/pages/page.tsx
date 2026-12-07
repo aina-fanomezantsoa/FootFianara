@@ -1,4 +1,4 @@
-import { Alerte, Champ } from "@/app/_components/Champ";
+import { Champ } from "@/app/_components/Champ";
 import { Tabs } from "@/app/_components/public/Blocs";
 import { Button } from "@/app/_components/ui/Button";
 import { requireRole } from "@/lib/auth";
@@ -41,10 +41,10 @@ function ChampsTexte({ bloc }: { bloc?: Bloc }) {
 export default async function MiseEnPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; erreur?: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   await requireRole("ADMIN");
-  const { page: param, erreur } = await searchParams;
+  const { page: param } = await searchParams;
   const page = param && estPage(param) ? param : "accueil";
   const blocs = await blocsPage(page);
   const cache = (id: string) => (
@@ -56,7 +56,6 @@ export default async function MiseEnPage({
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4 sm:p-6">
       <h1 className="title-sport text-xl">Mise en page</h1>
-      <Alerte>{erreur}</Alerte>
       <Tabs
         ariaLabel="Page à organiser"
         active={PAGES[page].label}

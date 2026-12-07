@@ -44,11 +44,3 @@ export function Choix({
     </label>
   );
 }
-
-export function Alerte({ children }: { children?: string }) {
-  return children ? (
-    <p role="alert" className="mb-3 text-red-600">
-      {children}
-    </p>
-  ) : null;
-}

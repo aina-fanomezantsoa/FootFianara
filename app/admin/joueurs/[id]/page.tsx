@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alerte, Champ, Choix } from "@/app/_components/Champ";
+import { Champ, Choix } from "@/app/_components/Champ";
 import { Button } from "@/app/_components/ui/Button";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -15,13 +15,11 @@ import { ChampsJoueur } from "../ChampsJoueur";
 
 export default async function Joueur({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ erreur?: string }>;
 }) {
   await requireRole("ADMIN");
-  const [{ id }, { erreur }] = await Promise.all([params, searchParams]);
+  const { id } = await params;
   const playerId = Number(id) || 0;
   const [joueur, historique, clubSaisons] = await Promise.all([
     db.player.findUnique({
@@ -51,7 +49,6 @@ export default async function Joueur({
       <h1 className="title-sport mb-4 text-xl">
         {joueur.firstName} {joueur.lastName}
       </h1>
-      <Alerte>{erreur}</Alerte>
 
       <form action={modifierJoueur} className="mb-4 grid gap-4">
         <input type="hidden" name="id" value={joueur.id} />

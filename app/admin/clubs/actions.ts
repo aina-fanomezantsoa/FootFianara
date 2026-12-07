@@ -38,10 +38,10 @@ export async function modifierClub(f: FormData) {
 }
 
 export async function supprimerClub(f: FormData) {
-  await ecrire(fiche(f), { data: 0 }, () =>
+  const ok = await ecrire(fiche(f), { data: 0 }, () =>
     db.club.delete({ where: { id: Number(f.get("id")) } }),
   );
-  redirect("/admin/clubs");
+  if (ok) redirect("/admin/clubs");
 }
 
 // BR-02 : une seule division par saison (contrainte unique seasonId + clubId).

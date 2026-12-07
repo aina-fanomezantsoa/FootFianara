@@ -1,8 +1,8 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { saveCalendar } from "@/lib/calendar-db";
+import { notifier } from "@/lib/flash";
 import { parseLineup, saveLineup } from "@/lib/lineups";
 import { parseSchedule, updateSchedule } from "@/lib/match-admin";
 import {
@@ -13,25 +13,16 @@ import {
   type ActionResult,
 } from "@/lib/match-result";
 
-const fiche = (id: number) => `/admin/matchs/${id}`;
-
-/** Codes de succès traduits par la page du match (?ok=code). */
-export type CodeOk = "programme" | "forfait" | "forfait-annule" | "compo";
-
-// Les fonctions de lib/ renvoient { erreur } | { ok } ; la page affiche le message via l'URL.
-function retour(chemin: string, r: ActionResult, ok: CodeOk) {
-  redirect(
-    `${chemin}?${"erreur" in r ? `erreur=${encodeURIComponent(r.erreur)}` : `ok=${ok}`}`,
-  );
-}
+// Les fonctions de lib/ renvoient { erreur } | { ok }.
+const signaler = (r: ActionResult, succes: string) =>
+  notifier("erreur" in r ? r.erreur : undefined, succes);
 
 export async function genererCalendrier(f: FormData) {
   const seasonId = Number(f.get("seasonId"));
   const divisionId = Number(f.get("divisionId"));
-  const chemin = `/admin/matchs?saison=${seasonId}&division=${divisionId}`;
-  const r = await saveCalendar(seasonId, divisionId);
-  redirect(
-    "erreur" in r ? `${chemin}&erreur=${encodeURIComponent(r.erreur)}` : chemin,
+  await signaler(
+    await saveCalendar(seasonId, divisionId),
+    "Calendrier généré.",
   );
 }
 
@@ -42,8 +33,10 @@ export async function enregistrerResultat(
 ): Promise<ActionResult> {
   await requireRole("ASSISTANT");
   const v = parseResultat(f);
-  if ("erreur" in v) return v;
-  return saveResult(Number(f.get("matchId")), v.data);
+  const r =
+    "erreur" in v ? v : await saveResult(Number(f.get("matchId")), v.data);
+  await signaler(r, "Résultat publié. Classement mis à jour.");
+  return r;
 }
 
 export async function programmer(f: FormData) {
@@ -53,10 +46,9 @@ export async function programmer(f: FormData) {
   // Case « reporté » rendue seulement pour un match non joué : décochée = reprogrammé.
   if ("data" in v && f.get("programmable"))
     v.data.status = f.get("reporte") ? "POSTPONED" : "SCHEDULED";
-  retour(
-    fiche(id),
+  await signaler(
     "erreur" in v ? v : await updateSchedule(id, v.data),
-    "programme",
+    "Programmation enregistrée.",
   );
 }
 
@@ -64,23 +56,28 @@ export async function forfait(f: FormData) {
   await requireRole("ADMIN");
   const id = Number(f.get("matchId"));
   const fautif = f.get("fautif");
-  retour(
-    fiche(id),
+  await signaler(
     fautif === "HOME" || fautif === "AWAY"
       ? await declareForfeit(id, fautif)
       : { erreur: "Choisissez le club forfait." },
-    "forfait",
+    "Forfait enregistré.",
   );
 }
 
 export async function annulerForfait(f: FormData) {
   const id = Number(f.get("matchId"));
-  retour(fiche(id), await cancelForfeit(id), "forfait-annule");
+  await signaler(
+    await cancelForfeit(id),
+    "Forfait annulé : le match est de nouveau programmé.",
+  );
 }
 
 export async function composer(f: FormData) {
   await requireRole("ASSISTANT");
   const id = Number(f.get("matchId"));
   const v = parseLineup(f);
-  retour(fiche(id), "erreur" in v ? v : await saveLineup(id, v.data), "compo");
+  await signaler(
+    "erreur" in v ? v : await saveLineup(id, v.data),
+    "Compositions enregistrées.",
+  );
 }

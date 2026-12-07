@@ -41,7 +41,8 @@ export default async function Matchs({ searchParams }: PageProps<"/matchs">) {
   const journee = journees.includes(demandee)
     ? demandee
     : journeeParDefaut(matchs)!;
-  const href = (n: number) => `/matchs?division=${division.name}&journee=${n}`;
+  const href = (n: number) =>
+    `/matchs?division=${encodeURIComponent(division.name)}&journee=${n}`;
   const parDate = new Map<string, MatchPublic[]>();
   for (const m of matchs.filter((m) => m.matchday === journee)) {
     const cle = m.kickoffAt ? dateLongue(m.kickoffAt) : "Date à fixer";

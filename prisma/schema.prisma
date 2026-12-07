@@ -51,6 +51,8 @@ model Division {
   id      Int          @id @default(autoincrement())
   name    String       @unique
   level   Int          @unique
+  // true = page Ligue, null = page Section. @unique : une seule division en Ligue.
+  ligue   Boolean?     @unique
   clubs   ClubSeason[]
   matches Match[]
 }

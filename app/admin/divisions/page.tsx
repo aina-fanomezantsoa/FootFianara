@@ -5,16 +5,31 @@ import { parseDivision } from "@/lib/referentiel";
 
 const CH = "/admin/divisions";
 
+// Une seule division en Ligue : on refuse la deuxième (la base le garantit aussi).
+async function verifier(f: FormData, id?: number) {
+  await requireRole("ADMIN");
+  const v = parseDivision(f);
+  if ("erreur" in v || !v.data.ligue) return v;
+  const autre = await db.division.findFirst({
+    where: { ligue: true, NOT: { id } },
+  });
+  return autre
+    ? {
+        erreur: `${autre.name} est déjà en Ligue : passez-la d'abord en Section.`,
+      }
+    : v;
+}
+
 async function creer(f: FormData) {
   "use server";
-  const v = parseDivision(f);
+  const v = await verifier(f);
   await ecrire(CH, v, () =>
     db.division.create({ data: (v as { data: never }).data }),
   );
 }
 async function modifier(f: FormData) {
   "use server";
-  const v = parseDivision(f);
+  const v = await verifier(f, Number(f.get("id")));
   await ecrire(CH, v, () =>
     db.division.update({
       where: { id: Number(f.get("id")) },
@@ -42,7 +57,7 @@ export default async function Divisions({
   return (
     <main className="mx-auto max-w-2xl p-6">
       <h1 className="mb-4 text-xl font-bold uppercase">
-        Divisions ({divisions.length}/3)
+        Divisions ({divisions.length})
       </h1>
       {erreur && (
         <p role="alert" className="mb-3 text-red-600">
@@ -65,12 +80,23 @@ export default async function Divisions({
                 name="level"
                 type="number"
                 min={1}
-                max={3}
+                max={99}
                 defaultValue={d.level}
-                aria-label="Niveau"
+                aria-label="Ordre d'affichage"
                 required
                 className={`${input} w-20`}
               />
+              {/* key : sans elle, le reset du formulaire après l'action réaffiche l'ancien choix. */}
+              <select
+                key={String(d.ligue)}
+                name="rattachement"
+                defaultValue={d.ligue ? "ligue" : "section"}
+                aria-label="Page"
+                className={input}
+              >
+                <option value="ligue">Ligue</option>
+                <option value="section">Section</option>
+              </select>
               <button className={btn}>Enregistrer</button>
             </form>
             <form action={supprimer}>
@@ -92,12 +118,25 @@ export default async function Divisions({
           name="level"
           type="number"
           min={1}
-          max={3}
-          placeholder="Niveau"
-          aria-label="Niveau"
+          max={99}
+          placeholder="Ordre"
+          aria-label="Ordre d'affichage"
           required
           className={`${input} w-24`}
         />
+        <select
+          name="rattachement"
+          defaultValue=""
+          aria-label="Page"
+          required
+          className={input}
+        >
+          <option value="" disabled>
+            Ligue ou Section ?
+          </option>
+          <option value="ligue">Ligue</option>
+          <option value="section">Section</option>
+        </select>
         <button className="min-h-11 rounded bg-black px-4 text-white">
           Ajouter
         </button>

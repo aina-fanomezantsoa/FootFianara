@@ -24,6 +24,7 @@ export async function ecrire(
             : "Erreur d'enregistrement.";
     }
   }
-  revalidatePath(chemin);
-  if (erreur) redirect(`${chemin}?erreur=${encodeURIComponent(erreur)}`);
+  revalidatePath(chemin.split("?")[0]);
+  const sep = chemin.includes("?") ? "&" : "?";
+  if (erreur) redirect(`${chemin}${sep}erreur=${encodeURIComponent(erreur)}`);
 }

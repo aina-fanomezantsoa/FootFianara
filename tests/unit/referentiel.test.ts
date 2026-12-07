@@ -29,12 +29,18 @@ describe("referentiel", () => {
       ),
     ).toHaveProperty("data");
   });
-  it("division : niveau 1 à 3", () => {
-    expect(parseDivision(form({ name: "D4", level: "4" }))).toHaveProperty(
-      "erreur",
-    );
-    expect(parseDivision(form({ name: "D1", level: "1" }))).toHaveProperty(
-      "data",
+  it("division : ordre libre, rattachement obligatoire", () => {
+    const d = { name: "Féminin", level: "4" };
+    expect(parseDivision(form(d))).toHaveProperty("erreur");
+    expect(
+      parseDivision(form({ ...d, level: "0", rattachement: "section" })),
+    ).toHaveProperty("erreur");
+    expect(
+      parseDivision(form({ ...d, rattachement: "section" })),
+    ).toHaveProperty("data.ligue", null);
+    expect(parseDivision(form({ ...d, rattachement: "ligue" }))).toHaveProperty(
+      "data.ligue",
+      true,
     );
   });
   it("club : contacts facultatifs, https exigé, année bornée", () => {

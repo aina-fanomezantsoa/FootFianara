@@ -4,10 +4,12 @@ import {
   NewsCard,
   Section,
 } from "@/app/_components/public/Blocs";
+import { MiseEnPage } from "@/app/_components/public/MiseEnPage";
 import { Carrousel } from "@/app/_components/public/Carrousel";
 import { MatchList } from "@/app/_components/public/MatchCard";
 import {
   actualites,
+  blocsPage,
   derniersResultats,
   prochainsMatchs,
   reglagesHero,
@@ -26,10 +28,11 @@ const ETIQUETTES = [
 ];
 
 export default async function Accueil() {
-  const [saison, news, hero] = await Promise.all([
+  const [saison, news, hero, blocs] = await Promise.all([
     saisonEnCours(),
     actualites(3),
     reglagesHero(),
+    blocsPage("accueil"),
   ]);
   const where = { seasonId: saison?.id };
   const [prochains, resultats] = saison
@@ -97,49 +100,54 @@ export default async function Accueil() {
             "Résultats, calendrier, classements et actualités des clubs."}
         </p>
       </div>
-      {news.length > 0 && (
-        <Section
-          titre="Actualités"
-          lien={{ label: "Toutes", href: "/actualites" }}
-        >
-          {/* Bureau : toutes les cartes côte à côte, le carrousel reste pour les petits écrans. */}
-          <div className="hidden auto-cols-fr grid-flow-col gap-4 lg:grid">
-            {news.map((n) => (
-              <NewsCard key={n.id} news={n} />
-            ))}
-          </div>
-          <div className="lg:hidden">
-            <Carrousel label="Dernières actualités">
-              {news.map((n) => (
-                <NewsCard key={n.id} news={n} />
-              ))}
-            </Carrousel>
-          </div>
-        </Section>
-      )}
-      {!saison ? (
-        <CalendrierVide />
-      ) : (
-        <>
-          <Section
-            titre="Prochains matchs"
-            lien={{ label: "Calendrier", href: "/matchs" }}
-          >
-            {prochains.length ? (
-              <MatchList matchs={prochains} division />
-            ) : (
-              <EmptyState title="Aucun match programmé" />
-            )}
-          </Section>
-          <Section titre="Derniers résultats">
-            {resultats.length ? (
-              <MatchList matchs={resultats} division />
-            ) : (
-              <EmptyState title="Aucun résultat pour l'instant" />
-            )}
-          </Section>
-        </>
-      )}
+      <MiseEnPage
+        blocs={blocs}
+        contenu={{
+          actualites: news.length > 0 && (
+            <Section
+              titre="Actualités"
+              lien={{ label: "Toutes", href: "/actualites" }}
+            >
+              {/* Bureau : toutes les cartes côte à côte, le carrousel reste pour les petits écrans. */}
+              <div className="hidden auto-cols-fr grid-flow-col gap-4 lg:grid">
+                {news.map((n) => (
+                  <NewsCard key={n.id} news={n} />
+                ))}
+              </div>
+              <div className="lg:hidden">
+                <Carrousel label="Dernières actualités">
+                  {news.map((n) => (
+                    <NewsCard key={n.id} news={n} />
+                  ))}
+                </Carrousel>
+              </div>
+            </Section>
+          ),
+          prochains: saison ? (
+            <Section
+              titre="Prochains matchs"
+              lien={{ label: "Calendrier", href: "/matchs" }}
+            >
+              {prochains.length ? (
+                <MatchList matchs={prochains} division />
+              ) : (
+                <EmptyState title="Aucun match programmé" />
+              )}
+            </Section>
+          ) : (
+            <CalendrierVide />
+          ),
+          resultats: saison && (
+            <Section titre="Derniers résultats">
+              {resultats.length ? (
+                <MatchList matchs={resultats} division />
+              ) : (
+                <EmptyState title="Aucun résultat pour l'instant" />
+              )}
+            </Section>
+          ),
+        }}
+      />
     </>
   );
 }

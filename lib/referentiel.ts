@@ -16,15 +16,18 @@ export function parseSaison(
   return { data: { name, startDate, endDate } };
 }
 
-// BR-01 : trois divisions (niveaux 1 à 3).
+// BR-01 : nombre de divisions libre ; level = ordre d'affichage.
 export function parseDivision(
   f: FormData,
-): Valid<{ name: string; level: number }> {
+): Valid<{ name: string; level: number; ligue: true | null }> {
   const name = txt(f.get("name"));
-  const level = Number(txt(f.get("level")));
+  const level = entier(f.get("level"), 1, 99);
+  const rattachement = txt(f.get("rattachement"));
   if (!name) return { erreur: "Nom requis." };
-  if (![1, 2, 3].includes(level)) return { erreur: "Niveau : 1, 2 ou 3." };
-  return { data: { name, level } };
+  if (!level) return { erreur: "Ordre : 1 à 99." };
+  if (rattachement !== "ligue" && rattachement !== "section")
+    return { erreur: "Choisir Ligue ou Section." };
+  return { data: { name, level, ligue: rattachement === "ligue" || null } };
 }
 
 export function parseStade(
@@ -54,6 +57,20 @@ export function parseHero(
   if (heroTexte.length > 200)
     return { erreur: "Paragraphe : 200 caractères maximum." };
   return { data: { heroTitre, heroTexte } };
+}
+
+// Bloc de texte libre d'une page publique.
+export function parseTexte(
+  f: FormData,
+): Valid<{ titre: string; texte: string }> {
+  const titre = txt(f.get("titre"));
+  // Un formulaire envoie « \r\n » : on normalise avant de mesurer.
+  const texte = txt(f.get("texte")).replace(/\r\n/g, "\n");
+  if (!titre || !texte) return { erreur: "Titre et texte requis." };
+  if (titre.length > 60) return { erreur: "Titre : 60 caractères maximum." };
+  if (texte.length > 1000)
+    return { erreur: "Texte : 1000 caractères maximum." };
+  return { data: { titre, texte } };
 }
 
 // --- Clubs et joueurs (T09, T10) ---

@@ -27,6 +27,7 @@ export default async function Admin({
           ["/admin/joueurs", "Joueurs", "JOU"],
           ["/admin/actualites", "Actualités", "ACT"],
           ["/admin/accueil", "Page d'accueil", "ACC"],
+          ["/admin/pages", "Mise en page", "MEP"],
         ] as [string, string, string][])),
     ...(user.role === "SUPER_ADMIN"
       ? ([["/admin/comptes", "Gérer les comptes", "CPT"]] as [

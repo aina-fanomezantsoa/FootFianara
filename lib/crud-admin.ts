@@ -1,9 +1,9 @@
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "./auth";
+import { notifier } from "./flash";
 import type { Valid } from "./referentiel";
 
-// Exécute une écriture Prisma réservée à l'admin ; l'erreur revient à la page via ?erreur=.
+// Exécute une écriture Prisma réservée à l'admin et notifie le résultat. Renvoie false en cas d'erreur.
 export async function ecrire(
   chemin: string,
   validation: Valid<unknown>,
@@ -24,7 +24,7 @@ export async function ecrire(
             : "Erreur d'enregistrement.";
     }
   }
-  revalidatePath(chemin.split("?")[0]);
-  const sep = chemin.includes("?") ? "&" : "?";
-  if (erreur) redirect(`${chemin}${sep}erreur=${encodeURIComponent(erreur)}`);
+  revalidatePath(chemin);
+  await notifier(erreur);
+  return !erreur;
 }

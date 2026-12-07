@@ -155,11 +155,6 @@ export function MatchResultForm({
   return (
     <form action={action} className="grid gap-4">
       <input type="hidden" name="matchId" value={matchId} />
-      {etat && "ok" in etat && (
-        <p role="status" className="font-semibold">
-          Résultat publié. Classement mis à jour.
-        </p>
-      )}
       {etat && "erreur" in etat && (
         <p role="alert" className="font-semibold">
           {etat.erreur}

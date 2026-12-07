@@ -42,9 +42,9 @@ export async function modifierNews(f: FormData) {
 }
 
 export async function supprimerNews(f: FormData) {
-  await ecrire(fiche(f), { data: 0 }, () =>
+  const ok = await ecrire(fiche(f), { data: 0 }, () =>
     db.news.delete({ where: { id: Number(f.get("id")) } }),
   );
   publier();
-  redirect("/admin/actualites");
+  if (ok) redirect("/admin/actualites");
 }

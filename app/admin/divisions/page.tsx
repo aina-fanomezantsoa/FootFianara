@@ -44,13 +44,8 @@ async function supprimer(f: FormData) {
   );
 }
 
-export default async function Divisions({
-  searchParams,
-}: {
-  searchParams: Promise<{ erreur?: string }>;
-}) {
+export default async function Divisions() {
   await requireRole("ADMIN");
-  const { erreur } = await searchParams;
   const divisions = await db.division.findMany({ orderBy: { level: "asc" } });
   const input = "min-h-11 rounded border p-2";
   const btn = "min-h-11 rounded border px-4";
@@ -59,11 +54,6 @@ export default async function Divisions({
       <h1 className="mb-4 text-xl font-bold uppercase">
         Divisions ({divisions.length})
       </h1>
-      {erreur && (
-        <p role="alert" className="mb-3 text-red-600">
-          {erreur}
-        </p>
-      )}
       <ul className="mb-6 divide-y">
         {divisions.map((d) => (
           <li key={d.id} className="flex flex-wrap gap-2 py-2">

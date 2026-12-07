@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alerte, Choix } from "@/app/_components/Champ";
+import { Choix } from "@/app/_components/Champ";
 import { Button } from "@/app/_components/ui/Button";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -15,13 +15,11 @@ import { ChampsClub } from "../ChampsClub";
 
 export default async function Club({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ erreur?: string }>;
 }) {
   await requireRole("ADMIN");
-  const [{ id }, { erreur }] = await Promise.all([params, searchParams]);
+  const { id } = await params;
   const [club, saisons, divisions, max] = await Promise.all([
     db.club.findUnique({
       where: { id: Number(id) || 0 },
@@ -50,7 +48,6 @@ export default async function Club({
         Tous les clubs
       </Link>
       <h1 className="title-sport mb-4 text-xl">{club.name}</h1>
-      <Alerte>{erreur}</Alerte>
 
       <form action={modifierClub} className="mb-4 grid gap-4">
         <input type="hidden" name="id" value={club.id} />

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alerte, Champ, Choix } from "@/app/_components/Champ";
+import { Champ, Choix } from "@/app/_components/Champ";
 import { ForfaitDialog } from "@/app/_components/admin/ForfaitDialog";
 import {
   MatchResultForm,
@@ -19,14 +19,7 @@ import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { MAX_STARTERS } from "@/lib/lineups";
 import { hasRole } from "@/lib/roles";
-import { annulerForfait, composer, programmer, type CodeOk } from "../actions";
-
-const SUCCES: Record<CodeOk, string> = {
-  programme: "Programmation enregistrée.",
-  forfait: "Forfait enregistré.",
-  "forfait-annule": "Forfait annulé : le match est de nouveau programmé.",
-  compo: "Compositions enregistrées.",
-};
+import { annulerForfait, composer, programmer } from "../actions";
 
 const effectif = {
   select: {
@@ -43,14 +36,12 @@ const effectif = {
 
 export default async function Match({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ erreur?: string; ok?: string }>;
 }) {
   const user = await requireRole("ASSISTANT");
   const admin = hasRole(user.role, "ADMIN");
-  const [{ id }, { erreur, ok }] = await Promise.all([params, searchParams]);
+  const { id } = await params;
   const [m, stades] = await Promise.all([
     db.match.findUnique({
       where: { id: Number(id) || 0 },
@@ -116,12 +107,6 @@ export default async function Match({
           </p>
         )}
       </header>
-      <Alerte>{erreur}</Alerte>
-      {ok && ok in SUCCES && (
-        <p role="status" className="font-semibold">
-          {SUCCES[ok as CodeOk]}
-        </p>
-      )}
 
       <Card>
         <h2 className="title-sport mb-3 text-lg">Résultat</h2>

@@ -40,10 +40,10 @@ export async function modifierJoueur(f: FormData) {
 }
 
 export async function supprimerJoueur(f: FormData) {
-  await ecrire(fiche(f.get("id")), { data: 0 }, () =>
+  const ok = await ecrire(fiche(f.get("id")), { data: 0 }, () =>
     db.player.delete({ where: { id: Number(f.get("id")) } }),
   );
-  redirect("/admin/joueurs");
+  if (ok) redirect("/admin/joueurs");
 }
 
 // BR-03, BR-42 : plafond d'effectif et numéro unique vérifiés avant l'écriture.

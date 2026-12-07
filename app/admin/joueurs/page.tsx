@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Alerte, Champ } from "@/app/_components/Champ";
+import { Champ } from "@/app/_components/Champ";
 import { Button } from "@/app/_components/ui/Button";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -9,10 +9,10 @@ import { ChampsJoueur } from "./ChampsJoueur";
 export default async function Joueurs({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string; q?: string }>;
+  searchParams: Promise<{ q?: string }>;
 }) {
   await requireRole("ADMIN");
-  const { erreur, q = "" } = await searchParams;
+  const { q = "" } = await searchParams;
   const mot = q.trim();
   const joueurs = await db.player.findMany({
     where: mot
@@ -29,7 +29,6 @@ export default async function Joueurs({
   return (
     <main className="mx-auto max-w-2xl p-4 sm:p-6">
       <h1 className="title-sport mb-4 text-xl">Joueurs</h1>
-      <Alerte>{erreur}</Alerte>
       <form role="search" className="mb-4 flex items-end gap-2">
         <div className="flex-1">
           <Champ

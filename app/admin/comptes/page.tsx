@@ -1,8 +1,8 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { assertStaffLimit, requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { notifier } from "@/lib/flash";
 
 async function creer(formData: FormData) {
   "use server";
@@ -36,7 +36,7 @@ async function creer(formData: FormData) {
       },
     });
   revalidatePath("/admin/comptes");
-  if (erreur) redirect(`/admin/comptes?erreur=${encodeURIComponent(erreur)}`);
+  await notifier(erreur, "Compte créé.");
 }
 
 async function supprimer(formData: FormData) {
@@ -44,21 +44,14 @@ async function supprimer(formData: FormData) {
   const me = await requireRole("SUPER_ADMIN");
   const id = Number(formData.get("id"));
   if (String(id) === me.id)
-    redirect(
-      "/admin/comptes?erreur=" +
-        encodeURIComponent("Vous ne pouvez pas supprimer votre propre compte."),
-    );
+    return notifier("Vous ne pouvez pas supprimer votre propre compte.");
   await db.user.delete({ where: { id } });
   revalidatePath("/admin/comptes");
+  await notifier(undefined, "Compte supprimé.");
 }
 
-export default async function Comptes({
-  searchParams,
-}: {
-  searchParams: Promise<{ erreur?: string }>;
-}) {
+export default async function Comptes() {
   await requireRole("SUPER_ADMIN");
-  const { erreur } = await searchParams;
   const users = await db.user.findMany({ orderBy: { id: "asc" } });
   const input = "rounded border p-2";
   return (
@@ -66,11 +59,6 @@ export default async function Comptes({
       <h1 className="mb-4 text-xl font-bold">
         Comptes staff ({users.length}/3)
       </h1>
-      {erreur && (
-        <p role="alert" className="mb-3 text-red-600">
-          {erreur}
-        </p>
-      )}
       <ul className="mb-6 divide-y">
         {users.map((u) => (
           <li key={u.id} className="flex items-center justify-between py-2">

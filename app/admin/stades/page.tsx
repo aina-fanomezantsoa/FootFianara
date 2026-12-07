@@ -29,24 +29,14 @@ async function supprimer(f: FormData) {
   );
 }
 
-export default async function Stades({
-  searchParams,
-}: {
-  searchParams: Promise<{ erreur?: string }>;
-}) {
+export default async function Stades() {
   await requireRole("ADMIN");
-  const { erreur } = await searchParams;
   const stades = await db.stadium.findMany({ orderBy: { name: "asc" } });
   const input = "min-h-11 rounded border p-2";
   const btn = "min-h-11 rounded border px-4";
   return (
     <main className="mx-auto max-w-2xl p-6">
       <h1 className="mb-4 text-xl font-bold uppercase">Stades</h1>
-      {erreur && (
-        <p role="alert" className="mb-3 text-red-600">
-          {erreur}
-        </p>
-      )}
       <ul className="mb-6 divide-y">
         {stades.map((s) => (
           <li key={s.id} className="flex flex-wrap gap-2 py-2">
